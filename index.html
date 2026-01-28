@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KATS | HYPERION PROTOCOL v2.1</title>
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:title" content="KATS | HYPERION PROTOCOL">
+    <meta property="og:description"
+        content="Velocity Redefined. The next generation of esports infrastructure powered by Holographic Consensus.">
+    <meta property="og:image"
+        content="https://images.unsplash.com/photo-1614726365723-498aa59fa7b2?q=80&w=2070&auto=format&fit=crop">
+    <meta property="og:url" content="https://kats-protocol.io">
+    <meta property="twitter:card" content="summary_large_image">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* 
+         * DESIGN SYSTEM & VARIABLES 
+         */
+        :root {
+            /* Palette: Mineral & Electric */
+            --bg-deep: #050507;
+            --bg-surface: #0a0a0f;
+            --bg-card: rgba(20, 20, 30, 0.4);
+
+            --accent-gold: #FFD700;
+            /* Traditional Gold */
+            --accent-gold-dim: #b89b00;
+            --accent-blue: #2563EB;
+            /* Royal Blue */
+            --accent-cyan: #06B6D4;
+            /* Tech Cyan */
+            --accent-red: #DC2626;
+            /* Racing Red */
+            --accent-green: #10B981;
+            /* Signal Green */
+
+            --text-primary: #F3F4F6;
+            --text-secondary: #9CA3AF;
+            --text-muted: #4B5563;
+
+            --border-light: rgba(255, 255, 255, 0.08);
+            --border-active: rgba(255, 215, 0, 0.3);
+
+            --font-display: 'Syne', sans-serif;
+            --font-body: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+
+        /* 
+         * RESET & BASE 
+         */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            cursor: none;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: var(--font-body);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            width: 100vw;
+            min-height: 100vh;
+        }
+
+        ::selection {
+            background: var(--accent-gold);
+            color: var(--bg-deep);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        button {
+            border: none;
+            background: none;
+            font-family: inherit;
+            color: inherit;
+        }
+
+        /* 
+         * UTILITIES 
+         */
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .flex-col {
+            flex-direction: column;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .justify-center {
+            justify-content: center;
+        }
+
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        .gap-8 {
+            gap: 2rem;
+        }
+
+        .grid {
+            display: grid;
+        }
+
+        .text-gold {
+            color: var(--accent-gold);
+        }
+
+        .text-blue {
+            color: var(--accent-blue);
+        }
+
+        .text-cyan {
+            color: var(--accent-cyan);
+        }
+
+        .text-red {
+            color: var(--accent-red);
+        }
+
+        .text-green {
+            color: var(--accent-green);
+        }
+
+        .uppercase {
+            text-transform: uppercase;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+        }
+
+        /* 
+         * CUSTOM CURSOR 
+         */
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--accent-gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+            mix-blend-mode: difference;
+        }
+
+        #cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 4px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+
+        body.hovering #cursor {
+            width: 50px;
+            height: 50px;
+            background-color: rgba(255, 215, 0, 0.1);
+            border-color: var(--accent-gold);
+        }
+
+        /* 
+         * BACKGROUND CANVAS 
+         */
+        #webgl {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9000;
+        }
+
+        /* 
+         * NAVIGATION 
+         */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 2rem;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            mix-blend-mode: exclusion;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .logo span {
+            color: var(--accent-gold);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 3rem;
+        }
+
+        .nav-item {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            position: relative;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+
+        .nav-item:hover {
+            opacity: 1;
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0%;
+            height: 1px;
+            background: var(--accent-gold);
+            transition: width 0.3s var(--ease-out);
+        }
+
+        .nav-item:hover::after {
+            width: 100%;
+        }
+
+        .btn-cta {
+            padding: 0.8rem 1.5rem;
+            background: transparent;
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-cta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--accent-gold);
+            transition: transform 0.4s var(--ease-out);
+            z-index: -1;
+            transform: skewX(-15deg);
+        }
+
+        .btn-cta:hover {
+            color: var(--bg-deep);
+            border-color: var(--accent-gold);
+        }
+
+        .btn-cta:hover::before {
+            transform: skewX(-15deg) translateX(100%);
+            left: 0;
+        }
+
+        .btn-secondary {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text-primary);
+        }
+
+        /* 
+         * HERO SECTION 
+         */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(4rem, 10vw, 10rem);
+            line-height: 0.9;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            transform-style: preserve-3d;
+        }
+
+        .title-line {
+            display: block;
+            overflow: hidden;
+        }
+
+        .title-word {
+            display: inline-block;
+            transform: translateY(120%);
+            animation: textReveal 1.2s var(--ease-out) forwards;
+        }
+
+        .title-word.delay-1 {
+            animation-delay: 0.2s;
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-mono);
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 500px;
+            margin: 0 auto 3rem;
+            line-height: 1.6;
+            opacity: 0;
+            animation: fadeIn 1s ease forwards 1s;
+        }
+
+        /* SYSTEM LOG */
+        .system-log {
+            position: absolute;
+            bottom: 2rem;
+            right: 2rem;
+            width: 300px;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-align: left;
+            border-left: 1px solid var(--border-light);
+            padding-left: 1rem;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .log-entry {
+            margin-bottom: 0.25rem;
+        }
+
+        .log-time {
+            color: var(--accent-gold-dim);
+            margin-right: 0.5rem;
+        }
+
+        /* 
+         * BENTO GRID SECTIONS
+         */
+        section {
+            padding: 8rem 0;
+            position: relative;
+        }
+
+        .section-tag {
+            font-family: var(--font-mono);
+            color: var(--accent-gold);
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            display: block;
+            opacity: 0.8;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 4rem;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-auto-rows: minmax(200px, auto);
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            padding: 2rem;
+            border-radius: 12px;
+            transition: transform 0.4s, border-color 0.4s, box-shadow 0.4s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            border-color: var(--border-active);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(800px circle at var(--mouse-x) var(--mouse-y), rgba(255, 255, 255, 0.06), transparent 40%);
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card.col-3 {
+            grid-column: span 3;
+        }
+
+        .card.col-4 {
+            grid-column: span 4;
+        }
+
+        .card.col-6 {
+            grid-column: span 6;
+        }
+
+        .card.col-8 {
+            grid-column: span 8;
+        }
+
+        .card.col-9 {
+            grid-column: span 9;
+        }
+
+        .card.col-12 {
+            grid-column: span 12;
+        }
+
+        .card.row-2 {
+            grid-row: span 2;
+        }
+
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff 0%, #aaa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-family: var(--font-mono);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        /* 
+         * WIDGETS 
+         */
+
+        /* Interactive Charts */
+        canvas.pulse-chart {
+            width: 100%;
+            height: 150px;
+            margin-top: auto;
+        }
+
+        /* Neural Predictor */
+        .match-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .match-row:last-child {
+            border-bottom: none;
+        }
+
+        .team-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .prediction-bar {
+            width: 100px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            position: relative;
+            border-radius: 2px;
+        }
+
+        .prediction-fill {
+            height: 100%;
+            background: var(--accent-green);
+            border-radius: 2px;
+        }
+
+        .confidence-score {
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+            color: var(--accent-green);
+        }
+
+        /* Investment Calculator */
+        .calculator-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            padding: 1rem;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 1.5rem 0;
+            accent-color: var(--accent-gold);
+        }
+
+        .yield-result {
+            font-size: 2rem;
+            color: var(--accent-gold);
+            font-family: var(--font-display);
+        }
+
+        /* Telemetry Detail */
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .telemetry-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            text-align: center;
+        }
+
+        .telemetry-knob {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid var(--border-light);
+            border-top-color: var(--accent-blue);
+            margin: 0 auto 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            transition: transform 0.2s;
+        }
+
+        /* 
+         * SHOWCASE SLIDER 
+         */
+        .showcase-slider {
+            display: flex;
+            gap: 2rem;
+            overflow-x: auto;
+            padding: 2rem 0;
+            scrollbar-width: none;
+        }
+
+        .showcase-slider::-webkit-scrollbar {
+            display: none;
+        }
+
+        .game-card {
+            min-width: 400px;
+            height: 550px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.5s var(--ease-out);
+        }
+
+        .game-card:hover {
+            transform: scale(1.02);
+            border-color: var(--accent-blue);
+            z-index: 2;
+        }
+
+        .game-img-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 40%, var(--bg-deep));
+            z-index: 1;
+        }
+
+        .game-stats {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            text-align: right;
+            z-index: 2;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.4s;
+        }
+
+        .game-card:hover .game-stats {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .game-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 2.5rem;
+            z-index: 2;
+        }
+
+        /* 
+         * ANIMATIONS 
+         */
+        @keyframes textReveal {
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scrollWheel {
+            0% {
+                top: 6px;
+                opacity: 1;
+            }
+
+            100% {
+                top: 20px;
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* 
+         * LOADING OVERLAY 
+         */
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-deep);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 1s ease, visibility 1s;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-bar-bg {
+            width: 200px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-top: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loader-bar {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0%;
+            background: var(--accent-gold);
+            transition: width 0.1s;
+        }
+    </style>
+</head>
+
+<body class="loading">
+
+    <!-- LOADER -->
+    <div class="loader" id="loader">
+        <div class="loader-text">INITIALIZING HYPERION v2.1</div>
+        <div class="loader-bar-bg">
+            <div class="loader-bar" id="loaderBar"></div>
+        </div>
+    </div>
+
+    <!-- CURSOR -->
+    <div id="cursor"></div>
+    <div id="cursor-dot"></div>
+
+    <!-- GRAIN OVERLAY -->
+    <div class="grain"></div>
+
+    <!-- WEBGL BACKGROUND -->
+    <canvas id="webgl"></canvas>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="logo">KATS <span>//</span> PROTOCOL</div>
+        <ul class="nav-links">
+            <li><a href="#stats" class="nav-item">Telemetry</a></li>
+            <li><a href="#predictions" class="nav-item">NeuralNet</a></li>
+            <li><a href="#games" class="nav-item">Portfolio</a></li>
+            <li><a href="#invest" class="nav-item">Invest</a></li>
+        </ul>
+        <button class="btn-cta" onclick="saveWebsite()">Save Protocol</button>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="mono text-gold mb-4" style="margin-bottom: 2rem; letter-spacing: 0.3em; font-size: 0.7rem;">EST.
+                2026 // GENESIS BLOCK ACTIVE</div>
+            <h1 class="hero-title">
+                <span class="title-line"><span class="title-word">VELOCITY</span></span>
+                <span class="title-line"><span class="title-word delay-1"><span
+                            class="text-gold">REDEFINED</span></span></span>
+            </h1>
+            <p class="hero-subtitle">
+                The intersection of high-performance physics, decentralized finance, and professional esports
+                infrastructure.
+                <br>Powered by Holographic Consensus™.
+            </p>
+            <div class="flex gap-4 justify-center" style="opacity: 0; animation: fadeIn 1s forwards 1.5s;">
+                <button class="btn-cta" onclick="document.getElementById('stats').scrollIntoView()">Connect
+                    Node</button>
+                <button class="btn-cta btn-secondary"
+                    onclick="alert('Whitepaper Access Granted via Token Gate.')">Whitepaper</button>
+            </div>
+        </div>
+
+        <div class="system-log" id="systemLog">
+            <div class="log-entry"><span class="log-time">16:42:01</span> <span class="text-greenish">System
+                    Ready.</span></div>
+            <div class="log-entry"><span class="log-time">16:42:05</span> Node Tokyo connected (12ms).</div>
+        </div>
+
+        <div class="scroll-indicator">
+            <div class="scroll-mouse">
+                <div class="scroll-dot"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS GRID -->
+    <section id="stats">
+        <div class="container">
+            <span class="section-tag">01 // GLOBAL TELEMETRY</span>
+            <div class="flex justify-between items-center" style="margin-bottom: 3rem;">
+                <h2 class="section-title" style="margin-bottom: 0;">LIVE METRICS</h2>
+                <div class="flex gap-4">
+                    <button class="btn-cta" id="boostBtn" style="font-size: 0.65rem;">INJECT NITROUS</button>
+                </div>
+            </div>
+
+            <div class="bento-grid">
+                <!-- Liquidity Depth -->
+                <div class="card col-4">
+                    <div class="card-content">
+                        <div class="stat-label">Liquidity Depth</div>
+                        <div class="stat-value text-blue" id="liquidityVal">$842M</div>
+                        <p class="text-muted" style="font-size: 0.8rem;">Deep-pool aggregation across 12 chains.</p>
+                        <canvas id="liquidityChart" class="pulse-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Live Viewers / Sentiment -->
+                <div class="card col-4">
+                    <div class="card-content">
+                        <div class="stat-label">Viewer Sentiment</div>
+                        <div class="stat-value text-green" id="sentimentVal">94<span style="font-size:0.5em">%</span>
+                        </div>
+                        <div class="mono text-muted">BULLISH DIVERGENCE DETECTED</div>
+                        <div style="margin-top: auto; height: 4px; background: #333; width: 100%; position: relative;">
+                            <div style="width: 94%; background: var(--accent-green); height: 100%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Latency -->
+                <div class="card col-4">
+                    <div class="card-content">
+                        <div class="stat-label">Neural Latency</div>
+                        <div class="stat-value">4<span style="font-size: 0.5em;">ms</span></div>
+                        <div class="mono text-muted">QUANTUM LINK: STABLE</div>
+                    </div>
+                </div>
+
+                <!-- NASCAR Integration with Interactive Telemetry -->
+                <div class="card col-8 row-2 telemetry-widget">
+                    <div class="live-tag">
+                        <div class="live-dot"></div> LIVE TELEMETRY STREAM
+                    </div>
+                    <div class="card-content" style="justify-content: flex-start; margin-top: 1rem;">
+                        <div class="flex justify-between items-end">
+                            <div>
+                                <h3 class="font-display" style="font-size: 2rem;">NASCAR ECU BRIDGE</h3>
+                                <p class="text-muted" style="max-width: 400px; font-size: 0.9rem;">
+                                    Streaming real-time vehicular physics from Daytona International Speedway directly
+                                    to the consensus layer.
+                                </p>
+                            </div>
+                            <div class="mono text-gold" style="font-size: 1.5rem;" id="gearInd">GEAR 6</div>
+                        </div>
+
+                        <div class="telemetry-grid">
+                            <div class="telemetry-item">
+                                <div class="telemetry-knob" id="knobSpeed"
+                                    style="border-top-color: var(--accent-cyan);">204</div>
+                                <div class="mono text-muted" style="font-size: 0.7rem;">MPH</div>
+                            </div>
+                            <div class="telemetry-item">
+                                <div class="telemetry-knob" id="knobRpm" style="border-top-color: var(--accent-red);">
+                                    9.2</div>
+                                <div class="mono text-muted" style="font-size: 0.7rem;">kRPM</div>
+                            </div>
+                            <div class="telemetry-item">
+                                <div class="telemetry-knob" id="knobTemp" style="border-top-color: var(--accent-gold);">
+                                    210</div>
+                                <div class="mono text-muted" style="font-size: 0.7rem;">TIRE TEMP</div>
+                            </div>
+                        </div>
+
+                        <!-- Real-time graph placeholder -->
+                        <canvas id="telemetryGraph"
+                            style="width: 100%; height: 100px; margin-top: auto; opacity: 0.5;"></canvas>
+                    </div>
+                </div>
+
+                <!-- Neural Predictions -->
+                <div class="card col-4 row-2" id="predictions">
+                    <div class="card-content">
+                        <div class="stat-label text-cyan">AI MATCH PREDICTOR</div>
+                        <div style="margin-top: 1rem;">
+                            <div class="match-row">
+                                <div>
+                                    <div class="team-name">Cloud9</div>
+                                    <div class="mono text-muted" style="font-size: 0.7rem;">vs T1</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div class="confidence-score">WIN PROB: 82%</div>
+                                    <div class="prediction-bar">
+                                        <div class="prediction-fill" style="width: 82%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="match-row">
+                                <div>
+                                    <div class="team-name">G2 Esports</div>
+                                    <div class="mono text-muted" style="font-size: 0.7rem;">vs Fnatic</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div class="confidence-score">WIN PROB: 54%</div>
+                                    <div class="prediction-bar">
+                                        <div class="prediction-fill"
+                                            style="width: 54%; background: var(--accent-gold);"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="match-row">
+                                <div>
+                                    <div class="team-name">Sentinels</div>
+                                    <div class="mono text-muted" style="font-size: 0.7rem;">vs 100T</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div class="confidence-score">WIN PROB: 91%</div>
+                                    <div class="prediction-bar">
+                                        <div class="prediction-fill" style="width: 91%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mono text-muted"
+                            style="margin-top: auto; font-size: 0.7rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem;">
+                            MODEL: DEEP-ZEN v4.2<br>
+                            ACCURACY (LAST 24H): 94.2%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PORTFOLIO / SHOWCASE -->
+    <section id="games" style="background: var(--bg-surface);">
+        <div class="container">
+            <span class="section-tag">02 // PORTFOLIO</span>
+            <div class="flex justify-between items-end" style="margin-bottom: 4rem;">
+                <h2 class="section-title" style="margin-bottom: 0;">ELITE COMPETITION</h2>
+                <div class="mono text-muted">SWIPE TO EXPLORE ></div>
+            </div>
+
+            <div class="showcase-slider" id="showcaseSlider">
+                <!-- VALORANT -->
+                <div class="game-card"
+                    style="background: url('https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=2070&auto=format&fit=crop') center/cover;">
+                    <div class="game-img-overlay"></div>
+                    <div class="game-stats">
+                        <div class="stat-label text-gold">PRIZE POOL</div>
+                        <div class="font-display" style="font-size: 1.5rem;">$2.4M</div>
+                    </div>
+                    <div class="game-info">
+                        <div class="mono text-red">TACTICAL SHOOTER</div>
+                        <h3 class="font-display" style="font-size: 2rem;">VALORANT</h3>
+                        <p class="text-muted" style="font-size: 0.9rem; margin-top: 0.5rem;">128-tick server integration
+                            with anti-cheat neural layer.</p>
+                    </div>
+                </div>
+
+                <!-- F1 -->
+                <div class="game-card"
+                    style="background: url('https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=80&w=2070&auto=format&fit=crop') center/cover;">
+                    <div class="game-img-overlay"></div>
+                    <div class="game-stats">
+                        <div class="stat-label text-gold">ACTIVE DRIVERS</div>
+                        <div class="font-display" style="font-size: 1.5rem;">24,051</div>
+                    </div>
+                    <div class="game-info">
+                        <div class="mono text-blue">SIM RACING</div>
+                        <h3 class="font-display" style="font-size: 2rem;">F1 2026</h3>
+                        <p class="text-muted" style="font-size: 0.9rem; margin-top: 0.5rem;">Official partner circuit.
+                            Telemetry verified.</p>
+                    </div>
+                </div>
+
+                <!-- LEAGUE -->
+                <div class="game-card"
+                    style="background: url('https://images.unsplash.com/photo-1560253023-3ec5d502959f?q=80&w=2069&auto=format&fit=crop') center/cover;">
+                    <div class="game-img-overlay"></div>
+                    <div class="game-stats">
+                        <div class="stat-label text-gold">VIEWERSHIP</div>
+                        <div class="font-display" style="font-size: 1.5rem;">1.2M</div>
+                    </div>
+                    <div class="game-info">
+                        <div class="mono text-cyan">STRATEGY</div>
+                        <h3 class="font-display" style="font-size: 2rem;">LEAGUE</h3>
+                        <p class="text-muted" style="font-size: 0.9rem; margin-top: 0.5rem;">Real-time draft analytics
+                            and holographic spectating.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INVESTMENT & YIELD -->
+    <section id="invest">
+        <div class="container">
+            <div class="bento-grid">
+                <div class="card col-6">
+                    <div class="card-content">
+                        <span class="section-tag">03 // ECONOMICS</span>
+                        <h2 class="section-title" style="font-size: 2.5rem; margin-bottom: 2rem;">YIELD CALCULATOR</h2>
+                        <p class="text-muted" style="margin-bottom: 2rem;">Estimate your returns from staking within the
+                            KATS Hyperion ecosystem. Based on current APY variance.</p>
+
+                        <div>
+                            <div class="flex justify-between mono" style="font-size: 0.8rem;">
+                                <span>STAKE AMOUNT (KAT)</span>
+                                <span class="text-gold" id="stakeValDisplay">10,000</span>
+                            </div>
+                            <input type="range" min="1000" max="100000" value="10000" step="1000" id="stakeSlider">
+
+                            <div class="flex justify-between mono" style="font-size: 0.8rem;">
+                                <span>LOCK DURATION (MONTHS)</span>
+                                <span class="text-gold" id="durationValDisplay">12</span>
+                            </div>
+                            <input type="range" min="1" max="36" value="12" step="1" id="durationSlider">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card col-6"
+                    style="background: linear-gradient(135deg, rgba(20,20,30,0.8), rgba(5,5,10,0.9));">
+                    <div class="card-content justify-center items-center">
+                        <div class="stat-label">PROJECTED ANNUAL RETURN</div>
+                        <div class="yield-result" id="yieldResult">$4,250</div>
+                        <div class="mono text-green" style="margin-top: 1rem;" id="apyDisplay">APY: 42.5%</div>
+                        <button class="btn-cta"
+                            style="margin-top: 2rem; border-color: var(--accent-gold); color: var(--accent-gold);">STAKE
+                            NOW</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col" style="flex: 2;">
+                    <div class="logo">KATS <span>//</span></div>
+                    <p class="text-muted" style="margin-top: 1rem; font-size: 0.9rem; max-width: 300px;">
+                        Redefining esports infrastructure through decentralized protocols and high-fidelity physics
+                        simulations.
+                        <br><br>
+                        Currently leveraging 24.5 PH/s of hashrate via Holographic Consensus.
+                    </p>
+                </div>
+                <div class="flex" style="flex: 3; justify-content: space-between;">
+                    <div class="flex-col gap-4">
+                        <h4 class="mono text-primary">PROTOCOL</h4>
+                        <a href="#">Governance</a>
+                        <a href="#">Tokenomics</a>
+                        <a href="#">Audit Report</a>
+                        <a href="#">Whitepaper</a>
+                    </div>
+                    <div class="flex-col gap-4">
+                        <h4 class="mono text-primary">ECOSYSTEM</h4>
+                        <a href="#">Tournaments</a>
+                        <a href="#">Teams</a>
+                        <a href="#">Partners</a>
+                        <a href="#">Merch</a>
+                    </div>
+                    <div class="flex-col gap-4">
+                        <h4 class="mono text-primary">SOCIAL</h4>
+                        <a href="#">Twitter / X</a>
+                        <a href="#">Discord</a>
+                        <a href="#">GitHub</a>
+                        <a href="#">LinkedIn</a>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-between items-center"
+                style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.05); color: var(--text-muted); font-size: 0.8rem;">
+                <div>© 2026 KATS ESPORTS. ALL RIGHTS RESERVED.</div>
+                <div class="mono">SYSTEM STATUS: <span class="text-green blink"
+                        style="animation: blink 2s infinite;">OPERATIONAL</span></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGIC -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // --- UTILS ---
+        const $ = (s) => document.querySelector(s);
+        const $$ = (s) => document.querySelectorAll(s);
+
+        // --- MOUSE TRACKING & INTERACTIVITY ---
+        let mouse = { x: 0, y: 0 };
+        document.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+
+            // Custom Cursor
+            const cursor = $('#cursor');
+            const dot = $('#cursor-dot');
+
+            setTimeout(() => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            }, 50);
+
+            dot.style.left = e.clientX + 'px';
+            dot.style.top = e.clientY + 'px';
+
+            // Glow Effect
+            $$('.card').forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        // Hover States
+        $$('a, button, .game-card, .card').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+        });
+
+        // --- LOADER ---
+        let loadProgress = 0;
+        const loaderInt = setInterval(() => {
+            loadProgress += Math.random() * 8;
+            if (loadProgress > 100) loadProgress = 100;
+            $('#loaderBar').style.width = `${loadProgress}%`;
+
+            if (loadProgress === 100) {
+                clearInterval(loaderInt);
+                setTimeout(() => {
+                    $('#loader').classList.add('hidden');
+                    // Trigger hero animations here if needed
+                }, 500);
+            }
+        }, 50);
+
+        // --- SYSTEM LOG SIMULATION ---
+        const logContainer = $('#systemLog');
+        const tasks = [
+            "Validating Block #892842...",
+            "Syncing Telemetry to AWS-East...",
+            "Optimizing Route: Tokyo <> NYC...",
+            "Checking Anti-Cheat Heuristics...",
+            "Token Velocity: High...",
+            "New Node Joined: London...",
+            "Adjusting Difficulty...",
+            "Consensus Reach: 99.9%..."
+        ];
+
+        setInterval(() => {
+            const task = tasks[Math.floor(Math.random() * tasks.length)];
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+            const div = document.createElement('div');
+            div.className = 'log-entry';
+            div.innerHTML = `<span class="log-time">${time}</span> ${task}`;
+            logContainer.prepend(div);
+
+            if (logContainer.children.length > 5) {
+                logContainer.lastElementChild.remove();
+            }
+        }, 2000);
+
+
+        // --- THREE.JS BACKGROUND (OPTIMIZED) ---
+        const initThree = () => {
+            const canvas = $('#webgl');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // Optimization
+
+            // Particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const count = 2000;
+            const posArray = new Float32Array(count * 3);
+
+            for (let i = 0; i < count * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 45;
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const material = new THREE.PointsMaterial({
+                size: 0.04,
+                color: 0x4B5563,
+                transparent: true,
+                opacity: 0.6,
+            });
+            const particlesMesh = new THREE.Points(particlesGeometry, material);
+            scene.add(particlesMesh);
+
+            // Connecting Lines (Simulated Grid for performance)
+            const gridHelper = new THREE.GridHelper(50, 50, 0x2563EB, 0x111111);
+            gridHelper.rotation.x = Math.PI / 2;
+            gridHelper.position.z = -10;
+            gridHelper.material.opacity = 0.1;
+            gridHelper.material.transparent = true;
+            // scene.add(gridHelper); // Optional
+
+            camera.position.z = 5;
+
+            // Mouse Interaction
+            let targetX = 0;
+            let targetY = 0;
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                targetX = (event.clientX - windowHalfX) * 0.0005;
+                targetY = (event.clientY - windowHalfY) * 0.0005;
+            });
+
+            const animate = () => {
+                particlesMesh.rotation.y += 0.0005;
+                particlesMesh.rotation.x += 0.0002;
+                particlesMesh.rotation.y += 0.05 * (targetX - particlesMesh.rotation.y);
+                particlesMesh.rotation.x += 0.05 * (targetY - particlesMesh.rotation.x);
+                renderer.render(scene, camera);
+                requestAnimationFrame(animate);
+            };
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+        initThree();
+
+
+        // --- TELEMETRY WIDGET LOGIC ---
+        // Simulates car telemetry data
+        const ctxTel = $('#telemetryGraph').getContext('2d');
+        let telData = new Array(50).fill(100);
+        let boostMode = false;
+
+        function updateTelemetry() {
+            // Speed Logic
+            let targetSpeed = boostMode ? 235 : 200;
+            let jitter = Math.random() * 5;
+            let currentSpeed = parseInt($('#knobSpeed').innerText);
+            let newSpeed = currentSpeed + (targetSpeed - currentSpeed) * 0.1 + (Math.random() - 0.5) * 2;
+
+            $('#knobSpeed').innerText = Math.floor(newSpeed);
+            $('#knobSpeed').style.transform = `rotate(${Math.floor((newSpeed - 150) * 1.5)}deg)`;
+
+            // RPM Logic
+            let rpm = (newSpeed / 220) * 10 + (Math.random() * 0.2);
+            $('#knobRpm').innerText = rpm.toFixed(1);
+
+            // Temps
+            let temp = boostMode ? 240 : 210;
+            $('#knobTemp').innerText = Math.floor(temp + Math.random() * 5);
+
+            // Graph
+            telData.push(newSpeed);
+            telData.shift();
+            drawGraph(ctxTel, telData, '#06B6D4');
+        }
+
+        $('#boostBtn').addEventListener('mousedown', () => {
+            boostMode = true;
+            $('#boostBtn').style.color = 'var(--accent-red)';
+            $('#boostBtn').style.borderColor = 'var(--accent-red)';
+            $('#gearInd').innerText = "GEAR 7";
+            $('#gearInd').style.color = "var(--accent-red)";
+        });
+        $('#boostBtn').addEventListener('mouseup', () => {
+            boostMode = false;
+            $('#boostBtn').style.color = 'inherit';
+            $('#boostBtn').style.borderColor = 'var(--border-light)';
+            $('#gearInd').innerText = "GEAR 6";
+            $('#gearInd').style.color = "var(--accent-gold)";
+        });
+
+        setInterval(updateTelemetry, 100);
+
+        // --- LIQUIDITY CHART LOGIC ---
+        const ctxLiq = $('#liquidityChart').getContext('2d');
+        let liqData = new Array(30).fill(50);
+
+        function updateLiquidity() {
+            let last = liqData[liqData.length - 1];
+            let next = last + (Math.random() - 0.45) * 5; // Slight upward trend
+            if (next < 10) next = 10;
+            if (next > 90) next = 90;
+            liqData.push(next);
+            liqData.shift();
+            drawGraph(ctxLiq, liqData, '#2563EB', true);
+
+            // Randomly update text value
+            if (Math.random() > 0.8) {
+                let val = 840 + Math.floor(next);
+                $('#liquidityVal').innerText = `$${val}M`;
+            }
+        }
+        setInterval(updateLiquidity, 500);
+
+        function drawGraph(ctx, data, color, fill = false) {
+            const w = ctx.canvas.width;
+            const h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.beginPath();
+            ctx.moveTo(0, h - (data[0] / 100 * h));
+
+            for (let i = 1; i < data.length; i++) {
+                const x = (i / (data.length - 1)) * w;
+                const y = h - (data[i] / 100 * h);
+                ctx.lineTo(x, y);
+            }
+
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            if (fill) {
+                ctx.lineTo(w, h);
+                ctx.lineTo(0, h);
+                ctx.fillStyle = color + '22'; // Add transparency
+                ctx.fill();
+            }
+        }
+
+
+        // --- INVESTMENT CALCULATOR ---
+        const sSlider = $('#stakeSlider');
+        const dSlider = $('#durationSlider');
+        const sDisplay = $('#stakeValDisplay');
+        const dDisplay = $('#durationValDisplay');
+        const resDisplay = $('#yieldResult');
+        const apyDisplay = $('#apyDisplay');
+
+        function calculateYield() {
+            const stake = parseInt(sSlider.value);
+            const months = parseInt(dSlider.value);
+
+            sDisplay.innerText = stake.toLocaleString();
+            dDisplay.innerText = months;
+
+            // Formula: Higher duration = higher APY
+            const baseApy = 0.12;
+            const bonusApy = (months / 36) * 0.50; // Up to 50% bonus
+            const totalApy = baseApy + bonusApy;
+
+            const totalReturn = stake * (totalApy * (months / 12));
+
+            resDisplay.innerText = '$' + Math.floor(totalReturn).toLocaleString();
+            apyDisplay.innerText = `APY: ${(totalApy * 100).toFixed(1)}%`;
+        }
+
+        sSlider.addEventListener('input', calculateYield);
+        dSlider.addEventListener('input', calculateYield);
+        calculateYield(); // Init
+
+
+        // --- DRAGGABLE SLIDER (Re-used) ---
+        const slider = $('#showcaseSlider');
+        let isDown = false;
+        let sStartX;
+        let sScrollLeft;
+
+        slider.addEventListener('mousedown', (e) => {
+            isDown = true;
+            sStartX = e.pageX - slider.offsetLeft;
+            sScrollLeft = slider.scrollLeft;
+        });
+        slider.addEventListener('mouseleave', () => { isDown = false; });
+        slider.addEventListener('mouseup', () => { isDown = false; });
+        slider.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - slider.offsetLeft;
+            const walk = (x - sStartX) * 2;
+            slider.scrollLeft = sScrollLeft - walk;
+        });
+
+        // Save
+        function saveWebsite() {
+            const htmlContent = document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'kats_hyperion_protocol_v2.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+    </script>
+</body>
+
+</html>
